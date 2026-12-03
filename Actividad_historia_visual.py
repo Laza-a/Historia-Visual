@@ -36,67 +36,16 @@ CREATE TABLE IF NOT EXISTS decisiones (
 
 conexion.commit()
 
+
 # ==========================================
 # 2. FUNCIONES PARA GUARDAR EL PROGRESO
 # ==========================================
 
-def guardar_escena(escena):
-    cursor.execute("""
-    UPDATE jugador
-    SET escena_actual = ?
-    WHERE id = 1
-    """, (escena,))
-    conexion.commit()
+cursor.execute("""  
 
-<<<<<<< Updated upstream
-def guardar_decision(decision, escena):
-    cursor.execute("""
-    INSERT INTO decisiones (decision, escena)
-    VALUES (?, ?)
-    """, (decision, escena))
-    conexion.commit()
-    
-def agregar_objeto(objeto):
-    cursor.execute("""
-    SELECT * FROM inventario
-    WHERE objeto = ?
-    """, (objeto,))
 
-    if not cursor.fetchone():
-        cursor.execute("""
-        INSERT INTO inventario (objeto)
-        VALUES (?)
-        """, (objeto,))
-        conexion.commit()
+""")
 
-def mostrar_inventario():
-    print("\n--- INVENTARIO ---")
-
-    cursor.execute("SELECT objeto FROM inventario")
-    objetos = cursor.fetchall()
-
-    if objetos:
-        for objeto in objetos:
-            print("-", objeto[0])
-    else:
-        print("Está vacío.")
-
-def elegir_opcion(opciones):
-    print("\n¿Qué quieres hacer?")
-
-    for numero, descripcion in opciones.items():
-        print(numero + ".", descripcion)
-
-    eleccion = input("Elige una opción: ")
-
-    while eleccion not in opciones:
-        print("Opción incorrecta.")
-        eleccion = input("Elige una opción válida: ")
-
-    return eleccion
-=======
-
->>>>>>> Stashed changes
 # ==========================================
 # 3. CARGAR O CREAR UNA PARTIDA
 # ==========================================
@@ -116,6 +65,7 @@ if jugador:
     )
 
     while opcion not in ["1", "2"]:
+
         opcion = input("Opción incorrecta. Elige 1 o 2: ")
 
     if opcion == "1":
@@ -123,6 +73,7 @@ if jugador:
         nombre = jugador[1]
         escena = jugador[2]
 
+        # Comprobamos si la aventura ya terminó
         if escena == "terminado":
 
             print("\n¡Ya completaste esta aventura!")
@@ -137,24 +88,28 @@ if jugador:
                 opcion = input("Elige 1 o 2: ")
 
             if opcion == "2":
+
                 conexion.close()
                 exit()
 
-            nombre = input("\nIngresa tu nombre: ")
-            escena = "inicio"
+            else:
 
-            cursor.execute("DELETE FROM inventario")
-            cursor.execute("DELETE FROM decisiones")
+                nombre = input("\nIngresa tu nombre: ")
+                escena = "inicio"
 
-            cursor.execute("""
-            UPDATE jugador
-            SET nombre = ?, escena_actual = ?
-            WHERE id = 111
-            """, (nombre, escena))
+                cursor.execute("DELETE FROM inventario")
+                cursor.execute("DELETE FROM decisiones")
 
-            conexion.commit()
+                cursor.execute("""
+                UPDATE jugador
+                SET nombre = ?, escena_actual = ?
+                WHERE id = 1
+                """, (nombre, escena))
+
+                conexion.commit()
 
         else:
+
             print("\nContinuando partida de", nombre)
 
     else:
@@ -184,6 +139,7 @@ else:
     """, (nombre, escena))
 
     conexion.commit()
+
 
 # ==========================================
 # 4. COMIENZO DE LA AVENTURA
@@ -221,11 +177,16 @@ while True:
         guardar_decision(opciones[eleccion], escena)
 
         if eleccion == "1":
+
             escena = "bosque"
+
         else:
+
             escena = "refugio"
 
         guardar_escena(escena)
+
+
     # ======================================
     # ESCENA 2: BOSQUE
     # ======================================
@@ -245,11 +206,15 @@ while True:
         guardar_decision(opciones[eleccion], escena)
 
         if eleccion == "1":
+
             escena = "cueva"
+
         else:
+
             escena = "rio"
 
         guardar_escena(escena)
+
 
     # ======================================
     # ESCENA 3: CUEVA
@@ -258,36 +223,26 @@ while True:
     elif escena == "cueva":
 
         print("\nEntras en una cueva oscura.")
+        print("Después de caminar unos metros,")
+        print("encuentras una llave antigua.")
 
-        cursor.execute("""
-        SELECT 1 FROM inventario
-        WHERE objeto = 'Llave antigua'
-        """)
-        tiene_llave = cursor.fetchone() is not None
-
-        if tiene_llave:
-            print("Ya tienes la llave antigua.")
-            opciones = {
-                "1": "Salir de la cueva"
-            }
-        else:
-            print("Después de caminar unos metros,")
-            print("encuentras una llave antigua.")
-            opciones = {
-                "1": "Agarrar la llave y salir",
-                "2": "Ignorar la llave y salir"
-            }
+        opciones = {
+            "1": "Agarrar la llave y salir",
+            "2": "Ignorar la llave y salir"
+        }
 
         eleccion = elegir_opcion(opciones)
 
         guardar_decision(opciones[eleccion], escena)
 
-        if eleccion == "1" and not tiene_llave:
+        if eleccion == "1":
+
             agregar_objeto("Llave antigua")
 
         escena = "bosque"
 
         guardar_escena(escena)
+
 
     # ======================================
     # ESCENA 4: RIO
@@ -317,14 +272,19 @@ while True:
             llave = cursor.fetchone()
 
             if llave:
+
                 escena = "tesoro"
+
             else:
+
                 escena = "final"
 
         else:
+
             escena = "bosque"
 
         guardar_escena(escena)
+
 
     # ======================================
     # ESCENA 5: REFUGIO
@@ -345,11 +305,13 @@ while True:
         guardar_decision(opciones[eleccion], escena)
 
         if eleccion == "1":
+
             agregar_objeto("Provisiones")
 
         escena = "bosque"
 
         guardar_escena(escena)
+
 
     # ======================================
     # FINAL 1: CON LLAVE
@@ -369,6 +331,7 @@ while True:
 
         break
 
+
     # ======================================
     # FINAL 2: SIN LLAVE
     # ======================================
@@ -387,6 +350,7 @@ while True:
 
         break
 
+
 # ==========================================
 # 5. MOSTRAR HISTORIAL DE DECISIONES
 # ==========================================
@@ -404,27 +368,20 @@ historial = cursor.fetchall()
 
 if historial:
 
-     for decision in historial:
+    for decision in historial:
+
         print("\nEscena:", decision[1])
         print("Decisión:", decision[0])
 
 else:
+
     print("Todavía no tomaste decisiones.")
-    
-# ==========================================
-# 6.  MOSTRAR ESTADISTICAS
-# ==========================================
-print("\n--- ESTADISTICAS ---")
 
-print("Jugador:", nombre)
 
-print("Objetos:")
-mostrar_inventario() 
+# ==========================================
+# 6. CERRAR LA BASE DE DATOS
+# ==========================================
 
-print("Decisiones tomadas:", len(historial))
-# ==========================================
-# 7. CERRAR LA BASE DE DATOS
-# ==========================================
 conexion.close()
 
 print("\nTu progreso fue guardado.")
