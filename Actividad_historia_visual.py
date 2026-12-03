@@ -48,6 +48,7 @@ def guardar_escena(escena):
     """, (escena,))
     conexion.commit()
 
+<<<<<<< Updated upstream
 def guardar_decision(decision, escena):
     cursor.execute("""
     INSERT INTO decisiones (decision, escena)
@@ -93,6 +94,9 @@ def elegir_opcion(opciones):
         eleccion = input("Elige una opción válida: ")
 
     return eleccion
+=======
+
+>>>>>>> Stashed changes
 # ==========================================
 # 3. CARGAR O CREAR UNA PARTIDA
 # ==========================================
